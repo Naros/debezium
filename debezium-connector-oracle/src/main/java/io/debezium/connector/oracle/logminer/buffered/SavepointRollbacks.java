@@ -15,6 +15,11 @@ import io.debezium.connector.oracle.logminer.events.EventType;
  * Resolves the partial rollbacks of a transaction when it is read, from its {@link EventMetadataColumns}
  * alone, into a bit set of the events to leave out.
  * <p>
+ * The {@code INTERNAL} rows are stored as LogMiner reports them, and which of them matter is decided here:
+ * one with the undo flag, without a row id or with a sequence of one is bookkeeping and is skipped like an
+ * undone event, and one of another row than the undo's belongs to another statement and is stepped over. An
+ * {@code INTERNAL} row carries no table, so only its row id is compared.
+ * <p>
  * The undo markers are visited in order, and each walks backward over the events that the markers before it
  * have not already undone, applying the rules for scalar, inline and out-of-line LOB and XML statements; the
  * events between the matched change and the run of markers that ends at the undo are marked. Resolving at
@@ -55,7 +60,12 @@ public final class SavepointRollbacks {
     public static BitSet resolve(String transactionId, EventMetadataColumns metadata, IntFunction<? extends CachedEvent> markerLoader) {
         final BitSet skipped = new BitSet(metadata.count());
         for (int id = 0; id < metadata.count(); id++) {
-            if (metadata.isRollback(id)) {
+            if (metadata.eventType(id) == EventType.INTERNAL) {
+                if (isInternalBookkeeping(metadata, id)) {
+                    skipped.set(id);
+                }
+            }
+            else if (metadata.isRollback(id)) {
                 final int[] range = new SavepointRollbacks(transactionId, metadata, markerLoader, skipped, id).findRolledBackRange();
                 if (range != null) {
                     skipped.set(range[0], range[1]);
@@ -63,6 +73,15 @@ public final class SavepointRollbacks {
             }
         }
         return skipped;
+    }
+
+    /**
+     * Whether an {@code INTERNAL} row is one no undo reads: an undo of an internal operation, a row without a row
+     * id, or the final row of a statement that wrote out-of-line LOB and XML values together, which has a
+     * sequence of one. These are the rows the query leaves out when the INTERNAL events are filtered.
+     */
+    private static boolean isInternalBookkeeping(EventMetadataColumns metadata, int id) {
+        return metadata.isRollback(id) || metadata.hasEmptyRowId(id) || metadata.sequence(id) == 1;
     }
 
     /**
@@ -116,7 +135,12 @@ public final class SavepointRollbacks {
                 end = entry;
                 continue;
             }
-            else if (tx.table(entry) != tx.table(rollbackEvent)) {
+            else if (eventType == EventType.INTERNAL && !tx.sameRowId(entry, rollbackEvent)) {
+                // Another statement's, typically one on a table that is not captured, whose own rows were
+                // filtered while its INTERNAL rows, which carry no table, were not
+                continue;
+            }
+            else if (eventType != EventType.INTERNAL && tx.table(entry) != tx.table(rollbackEvent)) {
                 RollbackWarnings.cannotApplyRollbackToSavepoint(transactionId, marker(), "TABLE_NAME", tx.tableId(entry));
                 return null;
             }
@@ -176,7 +200,7 @@ public final class SavepointRollbacks {
             cursor = previousLive(cursor);
 
             final EventType eventType = tx.eventType(entry);
-            if (tx.table(entry) != tx.table(rollbackEvent)) {
+            if (eventType != EventType.INTERNAL && tx.table(entry) != tx.table(rollbackEvent)) {
                 RollbackWarnings.unexpectedEventWithEmptyRowId(transactionId, marker(), "TABLE_NAME", tx.tableId(entry));
                 break;
             }

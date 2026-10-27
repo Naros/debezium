@@ -136,9 +136,11 @@ public class BufferedLogMinerQueryBuilder extends AbstractLogMinerQueryBuilder {
         operationInClause.withValues(getOperationCodesList(isCteQuery));
         predicate.append("(").append(operationInClause.build());
 
-        // Handle INTERNAL operations that can contain ROW_IDs for INSERT/UPDATE operations with empty ROW_IDs
-        if (connectorConfig.isLobEnabled() && connectorConfig.isLogMiningIncludeInternalEvents()) {
-            predicate.append(getInternalPredicate());
+        // Handle INTERNAL operations, which carry the ROW_IDs of INSERT/UPDATE operations with empty ROW_IDs.
+        // They have no table, so the table filters never narrow them; the filter option narrows them to the
+        // ones a savepoint rollback reads, and without it every one is mined for the transaction's full picture
+        if (connectorConfig.isLogMiningIncludeInternalEvents()) {
+            predicate.append(connectorConfig.isLogMiningFilterInternalEvents() ? getInternalPredicate() : " OR OPERATION_CODE = 0");
         }
 
         // Handle DDL operations

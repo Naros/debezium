@@ -40,13 +40,13 @@ public final class RollbackWarnings {
 
     public static void unexpectedEventBeforeRollback(String transactionId, CachedEvent rollbackEvent, String fieldName, Object fieldValue) {
         Loggings.logWarningAndTraceRecord(LOGGER, rollbackEvent,
-                "An event with an unexpected {} '{}' is followed by the rollback event in transaction '{}' with SCN '{}' on table '{}' by row-id '{}'. Please enable 'log.mining.include.internal.events'.",
+                "An event with an unexpected {} '{}' is followed by the rollback event in transaction '{}' with SCN '{}' on table '{}' by row-id '{}'. The INTERNAL events of the transaction may be missing, see 'internal.log.mining.include.internal.events' and 'lob.enabled'.",
                 fieldName, fieldValue, transactionId, rollbackEvent.getScn(), rollbackEvent.getTableId(), rollbackEvent.getRowIdAsString());
     }
 
     public static void unexpectedEventWithEmptyRowId(String transactionId, CachedEvent rollbackEvent, String fieldName, Object fieldValue) {
         Loggings.logWarningAndTraceRecord(LOGGER, rollbackEvent,
-                "An event with an empty ROW_ID and an unexpected {} '{}' was detected while applying the undo change in transaction '{}' with SCN '{}' on table '{}' by row-id '{}'. Please enable 'log.mining.include.internal.events'.",
+                "An event with an empty ROW_ID and an unexpected {} '{}' was detected while applying the undo change in transaction '{}' with SCN '{}' on table '{}' by row-id '{}'. The INTERNAL events of the transaction may be missing, see 'internal.log.mining.include.internal.events' and 'lob.enabled'.",
                 fieldName, fieldValue, transactionId, rollbackEvent.getScn(), rollbackEvent.getTableId(), rollbackEvent.getRowIdAsString());
     }
 }

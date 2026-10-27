@@ -63,7 +63,7 @@ public abstract class AbstractFindRolledBackRangeTest<T extends Transaction> {
                 event(EventType.DELETE, 1, "BBBBBBBBBBBBBBBBBB", "2"), };
         assertThat(cache(events)).containsExactly(expected);
         assertThat(logInterceptor.containsWarnMessage("Manual investigation is required")).isFalse();
-        assertThat(logInterceptor.containsWarnMessage("Please enable 'log.mining.include.internal.events'")).isFalse();
+        assertThat(logInterceptor.containsWarnMessage("see 'internal.log.mining.include.internal.events'")).isFalse();
     }
 
     @Test
@@ -83,7 +83,7 @@ public abstract class AbstractFindRolledBackRangeTest<T extends Transaction> {
                 event(EventType.DELETE, 1, "BBBBBBBBBBBBBBBBBB", "3"), };
         assertThat(cache(events)).containsExactly(expected);
         assertThat(logInterceptor.containsWarnMessage("Manual investigation is required")).isFalse();
-        assertThat(logInterceptor.containsWarnMessage("Please enable 'log.mining.include.internal.events'")).isFalse();
+        assertThat(logInterceptor.containsWarnMessage("see 'internal.log.mining.include.internal.events'")).isFalse();
     }
 
     @Test
@@ -103,7 +103,7 @@ public abstract class AbstractFindRolledBackRangeTest<T extends Transaction> {
                 event(EventType.DELETE, 1, "BBBBBBBBBBBBBBBBBB", "3"), };
         assertThat(cache(events)).containsExactly(expected);
         assertThat(logInterceptor.containsWarnMessage("Manual investigation is required")).isFalse();
-        assertThat(logInterceptor.containsWarnMessage("Please enable 'log.mining.include.internal.events'")).isFalse();
+        assertThat(logInterceptor.containsWarnMessage("see 'internal.log.mining.include.internal.events'")).isFalse();
     }
 
     @Test
@@ -130,7 +130,7 @@ public abstract class AbstractFindRolledBackRangeTest<T extends Transaction> {
                 event(EventType.DELETE, 1, "BBBBBBBBBBBBBBBBBB", "6"), };
         assertThat(cache(events)).containsExactly(expected);
         assertThat(logInterceptor.containsWarnMessage("Manual investigation is required")).isFalse();
-        assertThat(logInterceptor.containsWarnMessage("Please enable 'log.mining.include.internal.events'")).isFalse();
+        assertThat(logInterceptor.containsWarnMessage("see 'internal.log.mining.include.internal.events'")).isFalse();
     }
 
     @Test
@@ -157,7 +157,7 @@ public abstract class AbstractFindRolledBackRangeTest<T extends Transaction> {
                 event(EventType.DELETE, 1, "BBBBBBBBBBBBBBBBBB", "6"), };
         assertThat(cache(events)).containsExactly(expected);
         assertThat(logInterceptor.containsWarnMessage("Manual investigation is required")).isFalse();
-        assertThat(logInterceptor.containsWarnMessage("Please enable 'log.mining.include.internal.events'")).isFalse();
+        assertThat(logInterceptor.containsWarnMessage("see 'internal.log.mining.include.internal.events'")).isFalse();
     }
 
     // UPDATE
@@ -181,7 +181,7 @@ public abstract class AbstractFindRolledBackRangeTest<T extends Transaction> {
                 event(EventType.UPDATE, 1, "BBBBBBBBBBBBBBBBBB", "3"), };
         assertThat(cache(events)).containsExactly(expected);
         assertThat(logInterceptor.containsWarnMessage("Manual investigation is required")).isFalse();
-        assertThat(logInterceptor.containsWarnMessage("Please enable 'log.mining.include.internal.events'")).isFalse();
+        assertThat(logInterceptor.containsWarnMessage("see 'internal.log.mining.include.internal.events'")).isFalse();
     }
 
     @Test
@@ -206,7 +206,7 @@ public abstract class AbstractFindRolledBackRangeTest<T extends Transaction> {
                 event(EventType.UPDATE, 1, "BBBBBBBBBBBBBBBBBB", "5"), };
         assertThat(cache(events)).containsExactly(expected);
         assertThat(logInterceptor.containsWarnMessage("Manual investigation is required")).isFalse();
-        assertThat(logInterceptor.containsWarnMessage("Please enable 'log.mining.include.internal.events'")).isFalse();
+        assertThat(logInterceptor.containsWarnMessage("see 'internal.log.mining.include.internal.events'")).isFalse();
     }
 
     @Test
@@ -231,7 +231,7 @@ public abstract class AbstractFindRolledBackRangeTest<T extends Transaction> {
                 event(EventType.UPDATE, 1, "BBBBBBBBBBBBBBBBBB", "5"), };
         assertThat(cache(events)).containsExactly(expected);
         assertThat(logInterceptor.containsWarnMessage("Manual investigation is required")).isFalse();
-        assertThat(logInterceptor.containsWarnMessage("Please enable 'log.mining.include.internal.events'")).isFalse();
+        assertThat(logInterceptor.containsWarnMessage("see 'internal.log.mining.include.internal.events'")).isFalse();
     }
 
     @Test
@@ -268,7 +268,7 @@ public abstract class AbstractFindRolledBackRangeTest<T extends Transaction> {
                 event(EventType.UPDATE, 1, "BBBBBBBBBBBBBBBBBB", "9"), };
         assertThat(cache(events)).containsExactly(expected);
         assertThat(logInterceptor.containsWarnMessage("Manual investigation is required")).isFalse();
-        assertThat(logInterceptor.containsWarnMessage("Please enable 'log.mining.include.internal.events'")).isTrue();
+        assertThat(logInterceptor.containsWarnMessage("see 'internal.log.mining.include.internal.events'")).isTrue();
     }
 
     @Test
@@ -301,7 +301,7 @@ public abstract class AbstractFindRolledBackRangeTest<T extends Transaction> {
                 event(EventType.UPDATE, 1, "BBBBBBBBBBBBBBBBBB", "6"), };
         assertThat(cache(events)).containsExactly(expected);
         assertThat(logInterceptor.containsWarnMessage("Manual investigation is required")).isFalse();
-        assertThat(logInterceptor.containsWarnMessage("Please enable 'log.mining.include.internal.events'")).isFalse();
+        assertThat(logInterceptor.containsWarnMessage("see 'internal.log.mining.include.internal.events'")).isFalse();
     }
 
     @Test
@@ -333,7 +333,7 @@ public abstract class AbstractFindRolledBackRangeTest<T extends Transaction> {
                 event(EventType.UPDATE, 1, "BBBBBBBBBBBBBBBBBB", "8"), };
         assertThat(cache(events)).containsExactly(expected);
         assertThat(logInterceptor.containsWarnMessage("Manual investigation is required")).isFalse();
-        assertThat(logInterceptor.containsWarnMessage("Please enable 'log.mining.include.internal.events'")).isTrue();
+        assertThat(logInterceptor.containsWarnMessage("see 'internal.log.mining.include.internal.events'")).isTrue();
     }
 
     @Test
@@ -367,7 +367,7 @@ public abstract class AbstractFindRolledBackRangeTest<T extends Transaction> {
                 event(EventType.UPDATE, 1, "BBBBBBBBBBBBBBBBBB", "7"), };
         assertThat(cache(events)).containsExactly(expected);
         assertThat(logInterceptor.containsWarnMessage("Manual investigation is required")).isFalse();
-        assertThat(logInterceptor.containsWarnMessage("Please enable 'log.mining.include.internal.events'")).isFalse();
+        assertThat(logInterceptor.containsWarnMessage("see 'internal.log.mining.include.internal.events'")).isFalse();
     }
 
     @Test
@@ -404,7 +404,7 @@ public abstract class AbstractFindRolledBackRangeTest<T extends Transaction> {
                 event(EventType.UPDATE, 1, "BBBBBBBBBBBBBBBBBB", "9"), };
         assertThat(cache(events)).containsExactly(expected);
         assertThat(logInterceptor.containsWarnMessage("Manual investigation is required")).isFalse();
-        assertThat(logInterceptor.containsWarnMessage("Please enable 'log.mining.include.internal.events'")).isFalse();
+        assertThat(logInterceptor.containsWarnMessage("see 'internal.log.mining.include.internal.events'")).isFalse();
     }
 
     @Test
@@ -436,7 +436,7 @@ public abstract class AbstractFindRolledBackRangeTest<T extends Transaction> {
                 event(EventType.UPDATE, 1, "BBBBBBBBBBBBBBBBBB", "8"), };
         assertThat(cache(events)).containsExactly(expected);
         assertThat(logInterceptor.containsWarnMessage("Manual investigation is required")).isFalse();
-        assertThat(logInterceptor.containsWarnMessage("Please enable 'log.mining.include.internal.events'")).isFalse();
+        assertThat(logInterceptor.containsWarnMessage("see 'internal.log.mining.include.internal.events'")).isFalse();
     }
 
     @Test
@@ -467,7 +467,7 @@ public abstract class AbstractFindRolledBackRangeTest<T extends Transaction> {
                 event(EventType.UPDATE, 1, "BBBBBBBBBBBBBBBBBB", "6"), };
         assertThat(cache(events)).containsExactly(expected);
         assertThat(logInterceptor.containsWarnMessage("Manual investigation is required")).isFalse();
-        assertThat(logInterceptor.containsWarnMessage("Please enable 'log.mining.include.internal.events'")).isFalse();
+        assertThat(logInterceptor.containsWarnMessage("see 'internal.log.mining.include.internal.events'")).isFalse();
     }
 
     @Test
@@ -498,7 +498,7 @@ public abstract class AbstractFindRolledBackRangeTest<T extends Transaction> {
                 event(EventType.UPDATE, 1, "BBBBBBBBBBBBBBBBBB", "6"), };
         assertThat(cache(events)).containsExactly(expected);
         assertThat(logInterceptor.containsWarnMessage("Manual investigation is required")).isFalse();
-        assertThat(logInterceptor.containsWarnMessage("Please enable 'log.mining.include.internal.events'")).isFalse();
+        assertThat(logInterceptor.containsWarnMessage("see 'internal.log.mining.include.internal.events'")).isFalse();
     }
 
     // DELETE
@@ -538,7 +538,7 @@ public abstract class AbstractFindRolledBackRangeTest<T extends Transaction> {
                 event(EventType.INSERT, 1, "BBBBBBBBBBBBBBBBBB", "7"), };
         assertThat(cache(events)).containsExactly(expected);
         assertThat(logInterceptor.containsWarnMessage("Manual investigation is required")).isFalse();
-        assertThat(logInterceptor.containsWarnMessage("Please enable 'log.mining.include.internal.events'")).isFalse();
+        assertThat(logInterceptor.containsWarnMessage("see 'internal.log.mining.include.internal.events'")).isFalse();
     }
 
     // Rollback multiple operations
@@ -573,7 +573,7 @@ public abstract class AbstractFindRolledBackRangeTest<T extends Transaction> {
                 event(EventType.DELETE, 1, "DDDDDDDDDDDDDDDDDD", "8"), };
         assertThat(cache(events)).containsExactly(expected);
         assertThat(logInterceptor.containsWarnMessage("Manual investigation is required")).isFalse();
-        assertThat(logInterceptor.containsWarnMessage("Please enable 'log.mining.include.internal.events'")).isFalse();
+        assertThat(logInterceptor.containsWarnMessage("see 'internal.log.mining.include.internal.events'")).isFalse();
     }
 
     @Test
@@ -603,7 +603,7 @@ public abstract class AbstractFindRolledBackRangeTest<T extends Transaction> {
                 event(EventType.INSERT, 0, "CCCCCCCCCCCCCCCCCC", "2"),
                 event(EventType.UPDATE, 1, "CCCCCCCCCCCCCCCCCC", "5"));
         assertThat(logInterceptor.containsWarnMessage("Manual investigation is required")).isFalse();
-        assertThat(logInterceptor.containsWarnMessage("Please enable 'log.mining.include.internal.events'")).isFalse();
+        assertThat(logInterceptor.containsWarnMessage("see 'internal.log.mining.include.internal.events'")).isFalse();
     }
 
     // Supported without INTERNAL
@@ -631,7 +631,7 @@ public abstract class AbstractFindRolledBackRangeTest<T extends Transaction> {
                 event(EventType.UPDATE, 1, "BBBBBBBBBBBBBBBBBB", "6"), };
         assertThat(cache(events)).containsExactly(expected);
         assertThat(logInterceptor.containsWarnMessage("Manual investigation is required")).isFalse();
-        assertThat(logInterceptor.containsWarnMessage("Please enable 'log.mining.include.internal.events'")).isTrue();
+        assertThat(logInterceptor.containsWarnMessage("see 'internal.log.mining.include.internal.events'")).isTrue();
     }
 
     @Test
@@ -654,7 +654,7 @@ public abstract class AbstractFindRolledBackRangeTest<T extends Transaction> {
                 event(EventType.UPDATE, 1, "BBBBBBBBBBBBBBBBBB", "4"), };
         assertThat(cache(events)).containsExactly(expected);
         assertThat(logInterceptor.containsWarnMessage("Manual investigation is required")).isFalse();
-        assertThat(logInterceptor.containsWarnMessage("Please enable 'log.mining.include.internal.events'")).isTrue();
+        assertThat(logInterceptor.containsWarnMessage("see 'internal.log.mining.include.internal.events'")).isTrue();
     }
 
     @Test
@@ -684,7 +684,7 @@ public abstract class AbstractFindRolledBackRangeTest<T extends Transaction> {
                 event(EventType.UPDATE, 1, "BBBBBBBBBBBBBBBBBB", "8"), };
         assertThat(cache(events)).containsExactly(expected);
         assertThat(logInterceptor.containsWarnMessage("Manual investigation is required")).isFalse();
-        assertThat(logInterceptor.containsWarnMessage("Please enable 'log.mining.include.internal.events'")).isTrue();
+        assertThat(logInterceptor.containsWarnMessage("see 'internal.log.mining.include.internal.events'")).isTrue();
     }
 
     @Test
@@ -716,7 +716,7 @@ public abstract class AbstractFindRolledBackRangeTest<T extends Transaction> {
                 event(EventType.UPDATE, 1, "BBBBBBBBBBBBBBBBBB", "9"), };
         assertThat(cache(events)).containsExactly(expected);
         assertThat(logInterceptor.containsWarnMessage("Manual investigation is required")).isFalse();
-        assertThat(logInterceptor.containsWarnMessage("Please enable 'log.mining.include.internal.events'")).isTrue();
+        assertThat(logInterceptor.containsWarnMessage("see 'internal.log.mining.include.internal.events'")).isTrue();
     }
 
     @Test
@@ -743,7 +743,7 @@ public abstract class AbstractFindRolledBackRangeTest<T extends Transaction> {
                 event(EventType.UPDATE, 1, "BBBBBBBBBBBBBBBBBB", "5"), };
         assertThat(cache(events)).containsExactly(expected);
         assertThat(logInterceptor.containsWarnMessage("Manual investigation is required")).isFalse();
-        assertThat(logInterceptor.containsWarnMessage("Please enable 'log.mining.include.internal.events'")).isTrue();
+        assertThat(logInterceptor.containsWarnMessage("see 'internal.log.mining.include.internal.events'")).isTrue();
     }
 
     @Test
@@ -783,7 +783,7 @@ public abstract class AbstractFindRolledBackRangeTest<T extends Transaction> {
                 event(EventType.UPDATE, 1, "BBBBBBBBBBBBBBBBBB", "9"), };
         assertThat(cache(events)).containsExactly(expected);
         assertThat(logInterceptor.containsWarnMessage("Manual investigation is required")).isFalse();
-        assertThat(logInterceptor.containsWarnMessage("Please enable 'log.mining.include.internal.events'")).isTrue();
+        assertThat(logInterceptor.containsWarnMessage("see 'internal.log.mining.include.internal.events'")).isTrue();
     }
 
     @Test
@@ -828,7 +828,7 @@ public abstract class AbstractFindRolledBackRangeTest<T extends Transaction> {
                 event(EventType.UPDATE, 1, "BBBBBBBBBBBBBBBBBB", "10"), };
         assertThat(cache(events)).containsExactly(expected);
         assertThat(logInterceptor.containsWarnMessage("Manual investigation is required")).isFalse();
-        assertThat(logInterceptor.containsWarnMessage("Please enable 'log.mining.include.internal.events'")).isFalse();
+        assertThat(logInterceptor.containsWarnMessage("see 'internal.log.mining.include.internal.events'")).isFalse();
     }
 
     @Test
@@ -859,7 +859,7 @@ public abstract class AbstractFindRolledBackRangeTest<T extends Transaction> {
                 event(EventType.UPDATE, 1, "BBBBBBBBBBBBBBBBBB", "6"), };
         assertThat(cache(events)).containsExactly(expected);
         assertThat(logInterceptor.containsWarnMessage("Manual investigation is required")).isFalse();
-        assertThat(logInterceptor.containsWarnMessage("Please enable 'log.mining.include.internal.events'")).isTrue();
+        assertThat(logInterceptor.containsWarnMessage("see 'internal.log.mining.include.internal.events'")).isTrue();
     }
 
     @Test
@@ -890,7 +890,7 @@ public abstract class AbstractFindRolledBackRangeTest<T extends Transaction> {
                 event(EventType.UPDATE, 1, "BBBBBBBBBBBBBBBBBB", "6"), };
         assertThat(cache(events)).containsExactly(expected);
         assertThat(logInterceptor.containsWarnMessage("Manual investigation is required")).isFalse();
-        assertThat(logInterceptor.containsWarnMessage("Please enable 'log.mining.include.internal.events'")).isTrue();
+        assertThat(logInterceptor.containsWarnMessage("see 'internal.log.mining.include.internal.events'")).isTrue();
     }
 
     // Not supported without INTERNAL: silently remove valid events because the event sequence is ambiguous
@@ -923,7 +923,7 @@ public abstract class AbstractFindRolledBackRangeTest<T extends Transaction> {
                 event(EventType.UPDATE, 1, "BBBBBBBBBBBBBBBBBB", "4"), };
         assertThat(cache(events)).containsExactly(expected);
         assertThat(logInterceptor.containsWarnMessage("Manual investigation is required")).isFalse();
-        assertThat(logInterceptor.containsWarnMessage("Please enable 'log.mining.include.internal.events'")).isFalse();
+        assertThat(logInterceptor.containsWarnMessage("see 'internal.log.mining.include.internal.events'")).isFalse();
     }
 
     @Test
@@ -956,7 +956,7 @@ public abstract class AbstractFindRolledBackRangeTest<T extends Transaction> {
                 event(EventType.UPDATE, 1, "BBBBBBBBBBBBBBBBBB", "5"), };
         assertThat(cache(events)).containsExactly(expected);
         assertThat(logInterceptor.containsWarnMessage("Manual investigation is required")).isFalse();
-        assertThat(logInterceptor.containsWarnMessage("Please enable 'log.mining.include.internal.events'")).isFalse();
+        assertThat(logInterceptor.containsWarnMessage("see 'internal.log.mining.include.internal.events'")).isFalse();
     }
 
     @Test
@@ -990,7 +990,7 @@ public abstract class AbstractFindRolledBackRangeTest<T extends Transaction> {
                 event(EventType.UPDATE, 1, "BBBBBBBBBBBBBBBBBB", "5"), };
         assertThat(cache(events)).containsExactly(expected);
         assertThat(logInterceptor.containsWarnMessage("Manual investigation is required")).isFalse();
-        assertThat(logInterceptor.containsWarnMessage("Please enable 'log.mining.include.internal.events'")).isFalse();
+        assertThat(logInterceptor.containsWarnMessage("see 'internal.log.mining.include.internal.events'")).isFalse();
     }
 
     @Test
@@ -1028,7 +1028,7 @@ public abstract class AbstractFindRolledBackRangeTest<T extends Transaction> {
                 event(EventType.UPDATE, 1, "BBBBBBBBBBBBBBBBBB", "5"), };
         assertThat(cache(events)).containsExactly(expected);
         assertThat(logInterceptor.containsWarnMessage("Manual investigation is required")).isFalse();
-        assertThat(logInterceptor.containsWarnMessage("Please enable 'log.mining.include.internal.events'")).isFalse();
+        assertThat(logInterceptor.containsWarnMessage("see 'internal.log.mining.include.internal.events'")).isFalse();
     }
 
     // Manual investigation is required
@@ -1047,7 +1047,7 @@ public abstract class AbstractFindRolledBackRangeTest<T extends Transaction> {
                 event(EventType.INSERT, 1, "BBBBBBBBBBBBBBBBBB", "3"), };
         assertThat(cache(events)).containsExactly(expected);
         assertThat(logInterceptor.containsWarnMessage("Manual investigation is required")).isTrue();
-        assertThat(logInterceptor.containsWarnMessage("Please enable 'log.mining.include.internal.events'")).isFalse();
+        assertThat(logInterceptor.containsWarnMessage("see 'internal.log.mining.include.internal.events'")).isFalse();
     }
 
     @Test
@@ -1065,7 +1065,7 @@ public abstract class AbstractFindRolledBackRangeTest<T extends Transaction> {
                 event(EventType.INSERT, 1, "BBBBBBBBBBBBBBBBBB", "4"), };
         assertThat(cache(events)).containsExactly(expected);
         assertThat(logInterceptor.containsWarnMessage("Manual investigation is required")).isTrue();
-        assertThat(logInterceptor.containsWarnMessage("Please enable 'log.mining.include.internal.events'")).isTrue();
+        assertThat(logInterceptor.containsWarnMessage("see 'internal.log.mining.include.internal.events'")).isTrue();
     }
 
     @Test
@@ -1082,7 +1082,7 @@ public abstract class AbstractFindRolledBackRangeTest<T extends Transaction> {
                 event(EventType.DELETE, 1, "BBBBBBBBBBBBBBBBBB", "3"), };
         assertThat(cache(events)).containsExactly(expected);
         assertThat(logInterceptor.containsWarnMessage("Manual investigation is required")).isTrue();
-        assertThat(logInterceptor.containsWarnMessage("Please enable 'log.mining.include.internal.events'")).isFalse();
+        assertThat(logInterceptor.containsWarnMessage("see 'internal.log.mining.include.internal.events'")).isFalse();
     }
 
     @Test
@@ -1100,7 +1100,7 @@ public abstract class AbstractFindRolledBackRangeTest<T extends Transaction> {
                 event(EventType.INSERT, 1, "BBBBBBBBBBBBBBBBBB", "4"), };
         assertThat(cache(events)).containsExactly(expected);
         assertThat(logInterceptor.containsWarnMessage("Manual investigation is required")).isTrue();
-        assertThat(logInterceptor.containsWarnMessage("Please enable 'log.mining.include.internal.events'")).isTrue();
+        assertThat(logInterceptor.containsWarnMessage("see 'internal.log.mining.include.internal.events'")).isTrue();
     }
 
     @Test
@@ -1117,7 +1117,7 @@ public abstract class AbstractFindRolledBackRangeTest<T extends Transaction> {
                 event(EventType.DELETE, 1, "BBBBBBBBBBBBBBBBBB", "3"), };
         assertThat(cache(events)).containsExactly(expected);
         assertThat(logInterceptor.containsWarnMessage("Manual investigation is required")).isTrue();
-        assertThat(logInterceptor.containsWarnMessage("Please enable 'log.mining.include.internal.events'")).isTrue();
+        assertThat(logInterceptor.containsWarnMessage("see 'internal.log.mining.include.internal.events'")).isTrue();
     }
 
     @Test
@@ -1136,7 +1136,7 @@ public abstract class AbstractFindRolledBackRangeTest<T extends Transaction> {
                 event(EventType.DELETE, 1, "BBBBBBBBBBBBBBBBBB", "4"), };
         assertThat(cache(events)).containsExactly(expected);
         assertThat(logInterceptor.containsWarnMessage("Manual investigation is required")).isTrue();
-        assertThat(logInterceptor.containsWarnMessage("Please enable 'log.mining.include.internal.events'")).isFalse();
+        assertThat(logInterceptor.containsWarnMessage("see 'internal.log.mining.include.internal.events'")).isFalse();
     }
 
     @Test
@@ -1153,7 +1153,7 @@ public abstract class AbstractFindRolledBackRangeTest<T extends Transaction> {
                 event(EventType.INSERT, 1, "BBBBBBBBBBBBBBBBBB", "3"), };
         assertThat(cache(events)).containsExactly(expected);
         assertThat(logInterceptor.containsWarnMessage("Manual investigation is required")).isTrue();
-        assertThat(logInterceptor.containsWarnMessage("Please enable 'log.mining.include.internal.events'")).isFalse();
+        assertThat(logInterceptor.containsWarnMessage("see 'internal.log.mining.include.internal.events'")).isFalse();
     }
 
     @Test
@@ -1172,7 +1172,46 @@ public abstract class AbstractFindRolledBackRangeTest<T extends Transaction> {
         assertThat(cache(events)).containsExactly(expected);
         assertThat(logInterceptor.containsWarnMessage("has a different TABLE_NAME '" + OTHER_TABLE + "'")).isTrue();
         assertThat(logInterceptor.containsWarnMessage("Manual investigation is required")).isTrue();
-        assertThat(logInterceptor.containsWarnMessage("Please enable 'log.mining.include.internal.events'")).isFalse();
+        assertThat(logInterceptor.containsWarnMessage("see 'internal.log.mining.include.internal.events'")).isFalse();
+    }
+
+    @Test
+    @FixFor("debezium/dbz#2666")
+    public void testInternalEventsOfAnotherRowAreSteppedOverByAnUndo() throws Exception {
+        // A statement on a table that is not captured leaves only its INTERNAL rows, which carry no table, so
+        // they sit between a captured change and the undo of that change
+        LogInterceptor logInterceptor = new LogInterceptor(RollbackWarnings.class);
+        LogMinerRedoEvent[] events = new LogMinerRedoEvent[]{
+                event(EventType.UPDATE, 0, "BBBBBBBBBBBBBBBBBB", "1"),
+                event(EventType.INTERNAL, 0, "CCCCCCCCCCCCCCCCCC", "2", null),
+                event(EventType.INTERNAL, 0, "DDDDDDDDDDDDDDDDDD", "3", null),
+                event(EventType.UPDATE, 1, "BBBBBBBBBBBBBBBBBB", "4"), };
+        LogMinerRedoEvent[] expected = new LogMinerRedoEvent[]{
+                event(EventType.UPDATE, 1, "BBBBBBBBBBBBBBBBBB", "4"), };
+        assertThat(cache(events)).containsExactly(expected);
+        assertThat(logInterceptor.containsWarnMessage("Manual investigation is required")).isFalse();
+        assertThat(logInterceptor.containsWarnMessage("see 'internal.log.mining.include.internal.events'")).isFalse();
+    }
+
+    @Test
+    @FixFor("debezium/dbz#2666")
+    public void testBookkeepingInternalEventsAreIgnoredByAnUndo() throws Exception {
+        // With the INTERNAL events unfiltered, the rows the query otherwise leaves out, one without a row id,
+        // an undo of an internal operation and the final row of a statement with a sequence of one, follow the
+        // INTERNAL row that completes the rolled-back insert and precede its undo
+        LogInterceptor logInterceptor = new LogInterceptor(RollbackWarnings.class);
+        LogMinerRedoEvent[] events = new LogMinerRedoEvent[]{
+                event(EventType.INSERT, 0, "AAAAAAAAAAAAAAAAAA", "1"),
+                event(EventType.INTERNAL, 0, "BBBBBBBBBBBBBBBBBB", "2", null),
+                event(EventType.INTERNAL, 0, "AAAAAAAAAAAAAAAAAA", "3", null),
+                event(EventType.INTERNAL, 1, "BBBBBBBBBBBBBBBBBB", "4", null),
+                new LogMinerRedoEvent(EventType.INTERNAL, false, Scn.ONE, null, "BBBBBBBBBBBBBBBBBB", "5", CHANGE_TIME, null, 0, null, 1L, 0L, 0L),
+                event(EventType.DELETE, 1, "BBBBBBBBBBBBBBBBBB", "6"), };
+        LogMinerRedoEvent[] expected = new LogMinerRedoEvent[]{
+                event(EventType.DELETE, 1, "BBBBBBBBBBBBBBBBBB", "6"), };
+        assertThat(cache(events)).containsExactly(expected);
+        assertThat(logInterceptor.containsWarnMessage("Manual investigation is required")).isFalse();
+        assertThat(logInterceptor.containsWarnMessage("see 'internal.log.mining.include.internal.events'")).isFalse();
     }
 
     @Test
@@ -1190,7 +1229,7 @@ public abstract class AbstractFindRolledBackRangeTest<T extends Transaction> {
                 event(EventType.UPDATE, 1, "BBBBBBBBBBBBBBBBBB", "3"), };
         assertThat(cache(events)).containsExactly(expected);
         assertThat(logInterceptor.containsWarnMessage("unexpected TABLE_NAME '" + OTHER_TABLE + "'")).isTrue();
-        assertThat(logInterceptor.containsWarnMessage("Please enable 'log.mining.include.internal.events'")).isTrue();
+        assertThat(logInterceptor.containsWarnMessage("see 'internal.log.mining.include.internal.events'")).isTrue();
         assertThat(logInterceptor.containsWarnMessage("Manual investigation is required")).isFalse();
     }
 

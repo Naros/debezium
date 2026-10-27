@@ -1490,39 +1490,16 @@ If a DML statement does not modify an LOB column, the change event contains the 
 
 Oracle records INTERNAL events in the redo log for out-of-line LOB operations.
 These events serve two purposes: they associate `ROW_ID` values with LOB data, and they mark the boundary between successive DML statements.
-The connector uses these boundaries to identify which events belong to a rolled-back statement during `ROLLBACK TO SAVEPOINT` processing.
-Set the `log.mining.include.internal.events` property to specify whether the connector captures `INTERNAL` events.
-The connector requires these events to accurately process `ROLLBACK TO SAVEPOINT` operations in transactions that modify LOB columns.
+The connector mines these events and buffers them with their transaction.
+When the transaction commits, the connector uses the boundaries that they mark to identify which events belong to a rolled-back statement during `ROLLBACK TO SAVEPOINT` processing.
 
-When a table stores LOB data out-of-line, these events provide the connector with the row identifier that it needs to correctly correlate LOB changes with their parent DML operation.
+When a table stores LOB data out-of-line, these events provide the connector with the row identifier that it needs to correctly correlate LOB changes with their parent DML operation, whether or not `lob.enabled` is set.
 This correlation becomes critical when a transaction uses `ROLLBACK TO SAVEPOINT` to partially undo changes.
-In the absence of the `ROW_ID` information that an `INTERNAL` event provides, the connector cannot reliably determine which row a rolled-back LOB operation affects.
-In such scenarios, the connector might emit change events that contain stale LOB field values.
+Without the `ROW_ID` information that an `INTERNAL` event provides, the connector could not reliably determine which row a rolled-back LOB operation affects, and might emit change events that contain stale LOB field values.
 
-The `log.mining.include.internal.events` property controls whether the connector includes Oracle `INTERNAL` events in LogMiner queries.
-The `log.mining.include.internal.events` property accepts the following values:
+As an alternative to enabling LOB mining, you can set `lob.enabled` to `false` and configure the {link-prefix}:{link-reselect-columns}#reselect-columns-post-processor[Reselect columns post processor] to re-query LOB column values directly from the database.
 
-`false`:: (Default) The connector excludes `INTERNAL` events from LogMiner queries.
-This setting reduces the volume of mined redo log data.
-However, after a partial rollback of a transaction that modifies out-of-line LOB columns, the connector might emit change events that contain stale values for affected LOB fields.
-
-`true`:: The connector includes `INTERNAL` events in LogMiner queries.
-This setting increases the volume of mined redo log data, but enables the connector to accurately process `ROLLBACK TO SAVEPOINT` operations for tables with out-of-line LOB columns.
-
-[NOTE]
-====
-The `log.mining.include.internal.events` property has no effect unless `lob.enabled` is also set to `true`.
-====
-
-[TIP]
-====
-If your application does not use `ROLLBACK TO SAVEPOINT` in transactions that modify tables with LOB columns, you can safely leave `log.mining.include.internal.events` set to `false`.
-Enable it only when you need accurate partial rollback handling for tables that store LOB data out-of-line.
-====
-
-As an alternative to enabling LOB mining and capturing `INTERNAL` events, you can set `lob.enabled` to `false` and configure the {link-prefix}:{link-reselect-columns}#reselect-columns-post-processor[Reselect columns post processor] to re-query LOB column values directly from the database.
-
-This approach avoids the overhead of mining LOB-specific redo log entries and `INTERNAL` events while still ensuring that change events contain correct LOB values, because the post processor retrieves the values directly from the source table.
+This approach avoids the overhead of mining LOB-specific redo log entries while still ensuring that change events contain correct LOB values, because the post processor retrieves the values directly from the source table.
 
 // Type: assembly
 // ModuleID: descriptions-of-debezium-oracle-connector-data-change-events
@@ -5101,19 +5078,6 @@ endif::product[]
 ifdef::community[]
 This configuration is ignored when using the XStream or OpenLogReplicator adapters.
 endif::community[]
-
-|[[oracle-property-log-mining-include-internal-events]]<<oracle-property-log-mining-include-internal-events, `+log.mining.include.internal.events+`>>
-|`false`
-|Specifies whether the connector captures `INTERNAL` events.
-Set one of the following values:
-`false`:: (default) The connector does not capture `INTERNAL` events.
-Set this option to reduce the volume of redo log data that the connector processes.
-After a partial rollback of a transaction that modifies externally stored LOB data, the change events that the connector emits might contain stale values for the affected LOB fields.
-
-`true`:: The connector captures `INTERNAL` events.
-Set this option to enable the connector to accurately handle `ROLLBACK TO SAVEPOINT` operations for tables with out-of-line LOB columns.
-This option can result in an increased volume of redo log data.
-For more information, see xref:capturing-large-object-data[Capturing large object data].
 
 |[[oracle-property-lob-enabled]]<<oracle-property-lob-enabled, `+lob.enabled+`>>
 |`false`

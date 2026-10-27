@@ -414,33 +414,18 @@ public class BufferedLogMinerStreamingChangeEventSource extends AbstractLogMiner
     }
 
     /**
-     * Stores an {@code INTERNAL} row when it completes the transaction's last stored event, a LOB operation or
-     * a row without a row id, so that a later undo of that row finds it. The last stored event is read from the
-     * metadata every cache keeps on the heap; a stored {@code INTERNAL} row carries a row id of its own, so a
-     * second one in a row is not stored.
+     * Stores an {@code INTERNAL} row with its transaction. The row is never dispatched: it is read when the
+     * transaction commits, where {@link SavepointRollbacks} decides from the whole transaction which rows an
+     * undo targets, so nothing is judged here. A row of a transaction the buffer does not hold is dropped, and
+     * no transaction is created for one. LogMiner reports no table for the row and none is guessed, since its
+     * row id names the row it completes.
      */
     @Override
     protected void handleInternalEvent(LogMinerEventRow event) throws InterruptedException {
-        final Transaction transaction = getTransactionCache().getTransaction(event.getTransactionId());
-        if (transaction == null) {
+        if (getTransactionCache().getTransaction(event.getTransactionId()) == null) {
             return;
         }
-        final EventMetadataColumns metadata = getTransactionCache().getEventMetadata(transaction);
-        if (metadata == null || metadata.count() == 0) {
-            return;
-        }
-        final int last = metadata.count() - 1;
-        final EventType lastType = metadata.eventType(last);
-        if (metadata.hasEmptyRowId(last)
-                || lastType == EventType.SELECT_LOB_LOCATOR
-                || lastType == EventType.LOB_WRITE
-                || lastType == EventType.LOB_TRIM
-                || lastType == EventType.LOB_ERASE) {
-            if (event.getTableId() == null) {
-                event.setTableId(metadata.tableId(last));
-            }
-            storeEvent(event, new LogMinerRedoEvent(event, false));
-        }
+        storeEvent(event, new LogMinerRedoEvent(event, false));
     }
 
     private LogMinerEvent resolveAtCommit(CommitTimeEventResolver resolver, LogMinerRedoEvent event, String transactionId) throws InterruptedException {
@@ -1324,7 +1309,8 @@ public class BufferedLogMinerStreamingChangeEventSource extends AbstractLogMiner
             getMetrics().setBufferedEventCount(getTransactionCache().getTransactionEvents());
         }
 
-        if (event.isRollbackFlag()) {
+        // An INTERNAL row with the undo flag is bookkeeping, not an undo of a stored change
+        if (event.isRollbackFlag() && event.getEventType() != EventType.INTERNAL) {
             getMetrics().increasePartialRollbackCount();
             getBatchMetrics().partialRollbackObserved();
 

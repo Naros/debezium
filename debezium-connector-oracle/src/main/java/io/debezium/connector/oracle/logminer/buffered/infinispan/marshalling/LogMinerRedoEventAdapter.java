@@ -31,7 +31,7 @@ public class LogMinerRedoEventAdapter {
                 EventType.from(eventType),
                 rollback,
                 Scn.valueOf(scn),
-                TableId.parse(tableId),
+                tableId == null ? null : TableId.parse(tableId),
                 rowId,
                 rsId,
                 Instant.parse(changeTime),
@@ -60,7 +60,8 @@ public class LogMinerRedoEventAdapter {
 
     @ProtoField(number = 4)
     public String getTableId(LogMinerRedoEvent event) {
-        return event.getTableId().toDoubleQuotedString();
+        final TableId tableId = event.getTableId();
+        return tableId == null ? null : tableId.toDoubleQuotedString();
     }
 
     @ProtoField(number = 5)

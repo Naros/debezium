@@ -993,24 +993,22 @@ public abstract class AbstractBufferedLogMinerStreamingChangeEventSourceTest ext
     }
 
     @Test
-    @FixFor("debezium/dbz#2935")
-    public void testInternalEventIsStoredOnlyAfterARowlessEvent() throws Exception {
+    @FixFor({ "debezium/dbz#2935", "debezium/dbz#2666" })
+    public void testInternalEventIsStoredWithItsTransaction() throws Exception {
         try (var source = getChangeEventSource(getConfig().build())) {
-            source.processEvent(getStartLogMinerEventRow(1, TRANSACTION_ID_1));
+            // One of a transaction the buffer does not hold is dropped, and no transaction is created for it
+            source.processEvent(getInternalLogMinerEventRow(1, TRANSACTION_ID_1, "AAAAAAAAAAAAAAAAAB"));
+            assertThat(source.getTransactionCache().isEmpty()).isTrue();
 
-            // An INTERNAL row completes a stored event without a row id, as LogMiner reports LOB operations
-            source.processEvent(getInsertLogMinerEventRow(2, TRANSACTION_ID_1, Instant.now(), "TEST_TABLE", "AAAAAAAAAAAAAAAAAA", "'lob'"));
-            source.processEvent(getInternalLogMinerEventRow(3, TRANSACTION_ID_1, "AAAAAAAAAAAAAAAAAB"));
-            assertThat(source.getTransactionCache().getTransactionEvents()).isEqualTo(2);
+            source.processEvent(getStartLogMinerEventRow(2, TRANSACTION_ID_1));
+            source.processEvent(getInsertLogMinerEventRow(3, TRANSACTION_ID_1, Instant.now(), "TEST_TABLE", "AAAAAAAAAAAAAAAAAA", "'lob'"));
 
-            // The stored INTERNAL row has a row id of its own, so the next one is not stored
+            // Every INTERNAL row of a buffered transaction is stored, whatever precedes it; which ones an undo
+            // reads is decided when the transaction commits
             source.processEvent(getInternalLogMinerEventRow(4, TRANSACTION_ID_1, "AAAAAAAAAAAAAAAAAB"));
-            assertThat(source.getTransactionCache().getTransactionEvents()).isEqualTo(2);
-
-            // Nor is one that follows an ordinary row
-            source.processEvent(getInsertLogMinerEventRow(5, TRANSACTION_ID_1, Instant.now(), "TEST_TABLE", "AAAAAAAAAAAAAAAAAC", "'row'"));
+            source.processEvent(getInternalLogMinerEventRow(5, TRANSACTION_ID_1, "AAAAAAAAAAAAAAAAAB"));
             source.processEvent(getInternalLogMinerEventRow(6, TRANSACTION_ID_1, "AAAAAAAAAAAAAAAAAC"));
-            assertThat(source.getTransactionCache().getTransactionEvents()).isEqualTo(3);
+            assertThat(source.getTransactionCache().getTransactionEvents()).isEqualTo(4);
         }
     }
 

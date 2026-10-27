@@ -8,6 +8,7 @@ package io.debezium.connector.oracle.logminer;
 import static io.debezium.config.CommonConnectorConfig.SIGNAL_DATA_COLLECTION;
 import static io.debezium.connector.oracle.OracleConnectorConfig.LOB_ENABLED;
 import static io.debezium.connector.oracle.OracleConnectorConfig.LOG_MINING_BUFFER_TYPE;
+import static io.debezium.connector.oracle.OracleConnectorConfig.LOG_MINING_FILTER_INTERNAL_EVENTS;
 import static io.debezium.connector.oracle.OracleConnectorConfig.LOG_MINING_INCLUDE_INTERNAL_EVENTS;
 import static io.debezium.connector.oracle.OracleConnectorConfig.LOG_MINING_QUERY_FILTER_MODE;
 import static io.debezium.connector.oracle.OracleConnectorConfig.LOG_MINING_USERNAME_EXCLUDE_LIST;
@@ -91,10 +92,17 @@ public class LogMinerQueryBuilderTest {
     }
 
     @Test
-    @FixFor("debezium/dbz#1960")
-    public void testLogMinerInternalEventsIncluded() {
-        assertQuery(TestHelper.defaultConfig().with(LOB_ENABLED, true).with(LOG_MINING_INCLUDE_INTERNAL_EVENTS, true).build());
-        assertQuery(TestHelper.defaultConfig().with(PDB_NAME, "").with(LOB_ENABLED, true).with(LOG_MINING_INCLUDE_INTERNAL_EVENTS, true).build());
+    @FixFor({ "debezium/dbz#1960", "debezium/dbz#2666" })
+    public void testLogMinerQueryWithInternalEventsExcluded() {
+        assertQuery(TestHelper.defaultConfig().with(LOG_MINING_INCLUDE_INTERNAL_EVENTS, false).build());
+        assertQuery(TestHelper.defaultConfig().with(PDB_NAME, "").with(LOB_ENABLED, true).with(LOG_MINING_INCLUDE_INTERNAL_EVENTS, false).build());
+    }
+
+    @Test
+    @FixFor("debezium/dbz#2666")
+    public void testLogMinerQueryWithInternalEventsUnfiltered() {
+        assertQuery(TestHelper.defaultConfig().with(LOG_MINING_FILTER_INTERNAL_EVENTS, false).build());
+        assertQuery(TestHelper.defaultConfig().with(PDB_NAME, "").with(LOB_ENABLED, true).with(LOG_MINING_FILTER_INTERNAL_EVENTS, false).build());
     }
 
     @Test
@@ -321,7 +329,9 @@ public class LogMinerQueryBuilderTest {
 
         query += "(";
         query += "OPERATION_CODE IN (" + codes + ")";
-        query += config.isLobEnabled() && config.isLogMiningIncludeInternalEvents() ? internalEventsPredicate : "";
+        if (config.isLogMiningIncludeInternalEvents()) {
+            query += config.isLogMiningFilterInternalEvents() ? internalEventsPredicate : " OR OPERATION_CODE = 0";
+        }
         query += config.storeOnlyCapturedTables() ? operationDdlPredicate : "";
         query += ")";
 
