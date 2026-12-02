@@ -672,17 +672,6 @@ public class OracleConnectorConfig extends HistorizedRelationalDatabaseConnector
                     "commits to resolve a ROLLBACK TO SAVEPOINT. " +
                     "Set to 'false' to reduce the volume of events returned by LogMiner when transactions never roll back to a savepoint.");
 
-    public static final Field LOG_MINING_FILTER_INTERNAL_EVENTS = Field.createInternal("log.mining.filter.internal.events")
-            .withDisplayName("Specifies whether only the INTERNAL events a savepoint rollback reads are mined")
-            .withType(Type.BOOLEAN)
-            .withWidth(Width.SHORT)
-            .withImportance(Importance.LOW)
-            .withDefault(true)
-            .withDescription("When 'true', the default, only the INTERNAL events that a ROLLBACK TO SAVEPOINT resolution reads are mined: " +
-                    "those with a ROW_ID, a SEQUENCE# above one and no undo flag. " +
-                    "When 'false', every INTERNAL event is mined and buffered; the resolution ignores the extra ones, " +
-                    "but the buffer then holds the transaction's complete event order for diagnosis.");
-
     public static final Field LOG_MINING_BUFFER_EHCACHE_GLOBAL_CONFIG = Field.create("log.mining.buffer.ehcache.global.config")
             .withDisplayName("Defines any global configuration for the Ehcache transaction buffer")
             .withType(Type.STRING)
@@ -978,7 +967,6 @@ public class OracleConnectorConfig extends HistorizedRelationalDatabaseConnector
     private final Set<String> logMiningSchemaChangesUsernameExcludes;
     private final Boolean logMiningIncludeRedoSql;
     private final boolean logMiningIncludeInternalEvents;
-    private final boolean logMiningFilterInternalEvents;
     private final Configuration logMiningEhCacheConfiguration;
     private final boolean logMiningUseSqlRelaxedQuoteDetection;
     private final Set<String> logMiningClientIdIncludes;
@@ -1067,7 +1055,6 @@ public class OracleConnectorConfig extends HistorizedRelationalDatabaseConnector
         warnIfSchemaChangesCacheConfigured(config);
         this.logMiningIncludeRedoSql = config.getBoolean(LOG_MINING_INCLUDE_REDO_SQL);
         this.logMiningIncludeInternalEvents = config.getBoolean(LOG_MINING_INCLUDE_INTERNAL_EVENTS);
-        this.logMiningFilterInternalEvents = config.getBoolean(LOG_MINING_FILTER_INTERNAL_EVENTS);
         this.logMiningUseSqlRelaxedQuoteDetection = config.getBoolean(LOG_MINING_SQL_RELAXED_QUOTE_DETECTION);
         this.logMiningClientIdIncludes = Strings.setOfTrimmed(config.getString(LOG_MINING_CLIENTID_INCLUDE_LIST), String::new);
         this.logMiningClientIdExcludes = Strings.setOfTrimmed(config.getString(LOG_MINING_CLIENTID_EXCLUDE_LIST), String::new);
@@ -2146,13 +2133,6 @@ public class OracleConnectorConfig extends HistorizedRelationalDatabaseConnector
      */
     public boolean isLogMiningIncludeInternalEvents() {
         return logMiningIncludeInternalEvents;
-    }
-
-    /**
-     * @return whether only the INTERNAL events a savepoint rollback reads are mined, or every one
-     */
-    public boolean isLogMiningFilterInternalEvents() {
-        return logMiningFilterInternalEvents;
     }
 
     /**

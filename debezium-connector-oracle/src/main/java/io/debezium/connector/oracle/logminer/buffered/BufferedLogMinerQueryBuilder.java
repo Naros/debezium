@@ -137,10 +137,10 @@ public class BufferedLogMinerQueryBuilder extends AbstractLogMinerQueryBuilder {
         predicate.append("(").append(operationInClause.build());
 
         // Handle INTERNAL operations, which carry the ROW_IDs of INSERT/UPDATE operations with empty ROW_IDs.
-        // They have no table, so the table filters never narrow them; the filter option narrows them to the
-        // ones a savepoint rollback reads, and without it every one is mined for the transaction's full picture
+        // They have no table, so the table filters never narrow them; the predicate narrows them to the
+        // ones a savepoint rollback reads
         if (connectorConfig.isLogMiningIncludeInternalEvents()) {
-            predicate.append(connectorConfig.isLogMiningFilterInternalEvents() ? getInternalPredicate() : " OR OPERATION_CODE = 0");
+            predicate.append(getInternalPredicate());
         }
 
         // Handle DDL operations

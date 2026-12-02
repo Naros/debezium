@@ -8,6 +8,9 @@ package io.debezium.connector.oracle.logminer.buffered;
 import java.util.BitSet;
 import java.util.function.IntFunction;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import io.debezium.connector.oracle.logminer.events.CachedEvent;
 import io.debezium.connector.oracle.logminer.events.EventType;
 
@@ -18,7 +21,8 @@ import io.debezium.connector.oracle.logminer.events.EventType;
  * The {@code INTERNAL} rows are stored as LogMiner reports them, and which of them matter is decided here:
  * one with the undo flag, without a row id or with a sequence of one is bookkeeping and is skipped like an
  * undone event, and one of another row than the undo's belongs to another statement and is stepped over. An
- * {@code INTERNAL} row carries no table, so only its row id is compared.
+ * {@code INTERNAL} row is matched by its row id; its table, which the marker row of a DBMS_LOB block carries and
+ * the row-piece update that ends every out-of-line LOB statement does not, tells where the undone statement begins.
  * <p>
  * The undo markers are visited in order, and each walks backward over the events that the markers before it
  * have not already undone, applying the rules for scalar, inline and out-of-line LOB and XML statements; the
@@ -30,6 +34,8 @@ import io.debezium.connector.oracle.logminer.events.EventType;
  * @author Chris Cranford
  */
 public final class SavepointRollbacks {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(SavepointRollbacks.class);
 
     private static final int NONE = -1;
 
@@ -69,19 +75,51 @@ public final class SavepointRollbacks {
                 final int[] range = new SavepointRollbacks(transactionId, metadata, markerLoader, skipped, id).findRolledBackRange();
                 if (range != null) {
                     skipped.set(range[0], range[1]);
+                    LOGGER.debug("Transaction {} undo marker at {} reverts the events {} to {}", transactionId, id, range[0], range[1] - 1);
+                }
+                else {
+                    LOGGER.debug("Transaction {} undo marker at {} reverts nothing", transactionId, id);
                 }
             }
+        }
+        if (LOGGER.isDebugEnabled()) {
+            logEvents(transactionId, metadata, skipped, markerLoader);
         }
         return skipped;
     }
 
     /**
+     * Logs the transaction's events in storage order, which is the order LogMiner reported them, with the
+     * decision taken for each: a leading {@code -} marks an event a read leaves out. At trace level the stored
+     * event itself follows each line.
+     */
+    private static void logEvents(String transactionId, EventMetadataColumns metadata, BitSet skipped, IntFunction<? extends CachedEvent> loader) {
+        LOGGER.debug("Transaction {} buffered {} events, {} left out; position, type, row-id, rs-id, table, sequence:",
+                transactionId, metadata.count(), skipped.cardinality());
+        for (int id = 0; id < metadata.count(); id++) {
+            LOGGER.debug("  {} {} {}{} {} {} {} {}",
+                    skipped.get(id) ? "-" : " ",
+                    id,
+                    metadata.eventType(id),
+                    metadata.isRollback(id) ? "/undo" : "",
+                    metadata.rowIdAsString(id),
+                    metadata.rsId(id),
+                    metadata.tableId(id),
+                    metadata.sequence(id));
+            if (LOGGER.isTraceEnabled()) {
+                LOGGER.trace("      {}", loader.apply(id));
+            }
+        }
+    }
+
+    /**
      * Whether an {@code INTERNAL} row is one no undo reads: an undo of an internal operation, a row without a row
-     * id, or the final row of a statement that wrote out-of-line LOB and XML values together, which has a
-     * sequence of one. These are the rows the query leaves out when the INTERNAL events are filtered.
+     * location, such as the rows of a LOB segment, or the final row of a statement that wrote out-of-line LOB and
+     * XML values together, which has a sequence of one. These are the rows the query leaves out, so none should
+     * reach the buffer.
      */
     private static boolean isInternalBookkeeping(EventMetadataColumns metadata, int id) {
-        return metadata.isRollback(id) || metadata.hasEmptyRowId(id) || metadata.sequence(id) == 1;
+        return metadata.isRollback(id) || metadata.hasEmptyRowLocation(id) || metadata.sequence(id) == 1;
     }
 
     /**
@@ -125,6 +163,7 @@ public final class SavepointRollbacks {
         int rolledBackEntry = NONE;
         int lobStartEntry = NONE;
         boolean lobStmt = false;
+        boolean pastInternal = false;
 
         while (cursor >= 0) {
             final int entry = cursor;
@@ -215,6 +254,22 @@ public final class SavepointRollbacks {
                     if (tx.sameRowId(entry, rollbackEvent) || tx.hasEmptyRowId(entry)) {
                         continue;
                     }
+                }
+                else if (eventType == EventType.INTERNAL && tx.sameRowId(entry, rollbackEvent)) {
+                    if (tx.table(entry) == TableDictionary.NONE) {
+                        // The row-piece update that ends every out-of-line LOB statement carries no table, so
+                        // this one ends the statement before the undone one
+                        break;
+                    }
+                    // A DBMS_LOB block also ends in a marker row that carries the table, which the undo covers
+                    // along with the row-piece update; the walk goes on to the statement's LOB rows
+                    rolledBackEntry = entry;
+                    pastInternal = true;
+                    continue;
+                }
+                if (pastInternal) {
+                    // No LOB row followed the INTERNAL rows, as when the LOB rows are not mined
+                    break;
                 }
                 lobStmt = false;
             }

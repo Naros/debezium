@@ -152,6 +152,15 @@ public final class EventMetadataColumns {
         return rowIdHigh[id] == RowIdCodec.EMPTY_ROW_ID.high() && rowIdLow[id] == RowIdCodec.EMPTY_ROW_ID.low();
     }
 
+    /**
+     * Whether the row id ends in {@link RowIdCodec#EMPTY_ROW_ID_SUFFIX}, a file, block and row of zero under any
+     * object, which is what the query's filter of the {@code INTERNAL} rows tests. The twelve characters are the
+     * low 72 bits of the packed row id.
+     */
+    public boolean hasEmptyRowLocation(int id) {
+        return rowIdLow[id] == 0 && (rowIdHigh[id] & 0xFF) == 0;
+    }
+
     public RowIdCodec.Packed rowId(int id) {
         return new RowIdCodec.Packed(rowIdHigh[id], rowIdLow[id]);
     }
